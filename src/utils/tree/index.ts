@@ -26,14 +26,18 @@ export function handleTree(data: any[], id?: string, parentId?: string, children
 		if (childrenListMap[parentId] == null) {
 			childrenListMap[parentId] = [];
 		}
-		nodeIds[d[config.id]] = d;
-		childrenListMap[parentId].push(d);
+		const clone = { ...d };
+		nodeIds[clone[config.id]] = clone;
+		childrenListMap[parentId].push(clone);
 	}
 
-	for (const d of data) {
-		const parentId = d[config.parentId];
-		if (nodeIds[parentId] == null) {
-			tree.push(d);
+	for (const idKey in nodeIds) {
+		if (Object.prototype.hasOwnProperty.call(nodeIds, idKey)) {
+			const node = nodeIds[idKey];
+			const parentId = node[config.parentId];
+			if (nodeIds[parentId] == null) {
+				tree.push(node);
+			}
 		}
 	}
 
@@ -42,7 +46,7 @@ export function handleTree(data: any[], id?: string, parentId?: string, children
 	}
 
 	function adaptToChildrenList(o: Record<string, any>) {
-		if (childrenListMap[o[config.id]] !== null) {
+		if (childrenListMap[o[config.id]] != null) {
 			o[config.childrenList] = childrenListMap[o[config.id]];
 		}
 		if (o[config.childrenList]) {
@@ -113,15 +117,16 @@ export function filterTree<T extends Record<string, any>>(
 	};
 
 	const _filterTree = (nodes: T[]): T[] => {
-		return nodes.filter((node: Record<string, any>) => {
-			if (filter(node as T)) {
-				if (node[childProps]) {
-					node[childProps] = _filterTree(node[childProps]);
+		return nodes.reduce((result: T[], node: T) => {
+			if (filter(node)) {
+				const newNode: Record<string, any> = { ...node };
+				if (newNode[childProps]) {
+					newNode[childProps] = _filterTree(newNode[childProps]);
 				}
-				return true;
+				result.push(newNode as T);
 			}
-			return false;
-		});
+			return result;
+		}, []);
 	};
 
 	return _filterTree(tree);

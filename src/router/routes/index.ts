@@ -51,8 +51,19 @@ const whiteRouteNames = [
 	...traverseTreeValues(externalRoutes, route => route.path),
 ];
 
+function deepCloneRoutes(routes: AppRouteRecordRaw[]): AppRouteRecordRaw[] {
+	return routes.map((route) => {
+		const clone = { ...route } as AppRouteRecordRaw;
+		if (clone.children) {
+			clone.children = deepCloneRoutes(clone.children);
+		}
+		return clone;
+	});
+}
+
 export {
 	accessRoutes,
 	baseRoutes,
 	whiteRouteNames,
+	deepCloneRoutes,
 };

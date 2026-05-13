@@ -1,5 +1,6 @@
 import type { AppRouteRecordRaw } from "#src/router/types";
 
+import { deepCloneRoutes } from "#src/router/routes";
 import { filterTree } from "#src/utils/tree";
 
 /**
@@ -9,8 +10,9 @@ export function generateRoutesByFrontend(
 	routes: AppRouteRecordRaw[],
 	roles: string[],
 ) {
+	const clonedRoutes = deepCloneRoutes(routes);
 	// 根据角色标识过滤路由表，判断当前用户是否拥有指定权限
-	const finalRoutes = filterTree(routes, (route) => {
+	const finalRoutes = filterTree(clonedRoutes, (route) => {
 		return hasAuthority(route, roles);
 	});
 
