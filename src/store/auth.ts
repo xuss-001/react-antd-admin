@@ -35,16 +35,12 @@ export const useAuthStore = create<AuthState & AuthAction>()(
 		},
 
 		logout: async () => {
-			/**
-			 * 1. 退出登录
-			 */
-
-			await fetchLogout();
-			/**
-			 * 2. 清空 token 等其他信息
-			 */
-
-			get().reset();
+			try {
+				await fetchLogout();
+			} catch {
+			} finally {
+				get().reset();
+			}
 		},
 
 		reset: () => {
