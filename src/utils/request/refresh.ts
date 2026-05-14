@@ -18,6 +18,10 @@ let isRefreshing = false;
  * @throws 刷新 token 失败时抛出异常
  */
 export async function refreshTokenAndRetry(request: Request, options: Options, refreshToken: string) {
+	let currentToken: string | undefined;
+	let currentError: any;
+	let refreshSuccess = false;
+
 	if (!isRefreshing) {
 		isRefreshing = true;
 		try {
@@ -31,6 +35,8 @@ export async function refreshTokenAndRetry(request: Request, options: Options, r
 			useAuthStore.setState({ token: newToken, refreshToken: newRefreshToken });
 			// 调用 onRefreshed 函数，传入新的 token
 			onRefreshed(newToken);
+			currentToken = newToken;
+			refreshSuccess = true;
 
 			// 设置请求的 Authorization 头部为新的 token
 			// 重试当前请求
@@ -42,12 +48,25 @@ export async function refreshTokenAndRetry(request: Request, options: Options, r
 			// 调用 onRefreshFailed 函数，传入错误对象
 			// refreshToken 认证未通过，拒绝所有等待的请求
 			onRefreshFailed(error);
+			currentError = error;
 			// 跳转到登录页
 			goLogin();
 			// 抛出错误
 			throw error;
 		}
 		finally {
+			// 处理在清空订阅者列表后、isRefreshing 设为 false 之前的"迟到的订阅者"
+			// 先保存并清空列表，然后用当前 token 或错误处理它们
+			const lateSubscribers = refreshSubscribers;
+			refreshSubscribers = [];
+
+			if (refreshSuccess && currentToken) {
+				lateSubscribers.forEach(subscriber => subscriber.resolve(currentToken!));
+			}
+			else if (currentError) {
+				lateSubscribers.forEach(subscriber => subscriber.reject(currentError));
+			}
+
 			// 无论是否发生错误，都将 isRefreshing 设置为 false
 			isRefreshing = false;
 		}

@@ -70,7 +70,19 @@ const defaultConfig: Options = {
 							}
 						}
 
-						return refreshTokenAndRetry(request, options, refreshToken);
+						// 重试请求需要重新开始进度计数
+						if (!ignoreLoading) {
+							globalProgress.start();
+						}
+						try {
+							return await refreshTokenAndRetry(request, options, refreshToken);
+						}
+						finally {
+							// 确保无论成功失败都正确完成进度计数
+							if (!ignoreLoading) {
+								globalProgress.done();
+							}
+						}
 					}
 					else {
 						return handleErrorResponse(response);

@@ -11,6 +11,7 @@ import { useAccessStore } from "#src/store/access";
 import { useAuthStore } from "#src/store/auth";
 import { usePreferencesStore } from "#src/store/preferences";
 import { useUserStore } from "#src/store/user";
+import { goLogin } from "#src/utils/request/go-login";
 
 import { useEffect } from "react";
 import { matchRoutes, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
@@ -112,16 +113,35 @@ export function AuthGuard({ children }: AuthGuardProps) {
 				routes.push(...generateRoutesByFrontend(accessRoutes, latestRoles));
 			}
 
+			const hasError = results.some(result => result.status === "rejected");
+			/**
+			 * @zh 检查是否是401错误
+			 * @en Check if it is a 401 error
+			 */
+			const unAuthorized = results.some((result: any) => result.reason?.response?.status === 401);
+			/**
+			 * @zh 检查是否所有请求都失败
+			 * @en Check if all requests failed
+			 */
+			const allFailed = results.every(result => result.status === "rejected");
+
+			/**
+			 * @zh 如果所有请求都失败且是401错误，说明 token 已过期，跳转到登录页
+			 * @en If all requests failed and it's a 401 error, the token has expired, redirect to login page
+			 */
+			if (allFailed && unAuthorized) {
+				goLogin();
+				return;
+			}
+
 			const uniqueRoutes = removeDuplicateRoutes(routes);
 			setAccessStore(uniqueRoutes);
 
-			const hasError = results.some(result => result.status === "rejected");
 			/**
 			 * @zh 网络请求失败，跳转到 500 页面
 			 * @en Network request failed, redirect to 500 page
 			 */
 			if (hasError) {
-				const unAuthorized = results.some((result: any) => result.reason.response.status === 401);
 				if (!unAuthorized) {
 					return navigate(exception500Path);
 				}
