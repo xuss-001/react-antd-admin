@@ -23,7 +23,7 @@
 		"switchCommon": "Switch to Common User",
 		"currentPermissionMode": "Current permission mode:",
 		"accountSwitching": "Account Switching",
-		"warningMessage": "If enableFrontendAceess and enableBackendAceess are equal, switching routing mode is not allowed."
+		"warningMessage": "If enableFrontendAccess and enableBackendAccess are equal, switching routing mode is not allowed."
 	},
 	"buttonControl": {
 		"alertMessage": "Demo of Frontend Button Access Permissions",

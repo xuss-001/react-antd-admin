@@ -24,7 +24,7 @@ const accounts: Record<string, LoginInfo> = {
 export default function PageControl() {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
-	const { enableFrontendAceess, enableBackendAccess, setPreferences } = usePreferences();
+	const { enableFrontendAccess, enableBackendAccess, setPreferences } = usePreferences();
 	const { roles: userRoles } = useUserStore();
 	const resetAllStores = useAuthStore(state => state.reset);
 	const authLogin = useAuthStore(state => state.login);
@@ -48,9 +48,9 @@ export default function PageControl() {
 	}
 
 	async function toggleAccessMode() {
-		if (enableFrontendAceess && !enableBackendAccess) {
+		if (enableFrontendAccess && !enableBackendAccess) {
 			setPreferences({
-				enableFrontendAceess: false,
+				enableFrontendAccess: false,
 				enableBackendAccess: true,
 			});
 			resetAllStores();
@@ -61,9 +61,9 @@ export default function PageControl() {
 			});
 			return;
 		}
-		if (enableBackendAccess && !enableFrontendAceess) {
+		if (enableBackendAccess && !enableFrontendAccess) {
 			setPreferences({
-				enableFrontendAceess: true,
+				enableFrontendAccess: true,
 				enableBackendAccess: false,
 			});
 			resetAllStores();
@@ -85,13 +85,13 @@ export default function PageControl() {
 					type="warning"
 					className={clsx(
 						"mb-4",
-						{ hidden: enableFrontendAceess !== enableBackendAccess },
+						{ hidden: enableFrontendAccess !== enableBackendAccess },
 					)}
 					description={t("access.pageControl.warningMessage")}
 				/>
 				<div className="flex items-center gap-4">
 					{t("access.pageControl.currentPermissionMode")}
-					{enableFrontendAceess
+					{enableFrontendAccess
 						? (
 							<Typography.Text code>{t("access.pageControl.frontendControl")}</Typography.Text>
 						)
@@ -110,7 +110,7 @@ export default function PageControl() {
 					{enableBackendAccess
 						? (
 							<Button
-								disabled={enableFrontendAceess === enableBackendAccess}
+								disabled={enableFrontendAccess === enableBackendAccess}
 								type="primary"
 								onClick={() => toggleAccessMode()}
 							>
@@ -118,10 +118,10 @@ export default function PageControl() {
 							</Button>
 						)
 						: null}
-					{enableFrontendAceess
+					{enableFrontendAccess
 						? (
 							<Button
-								disabled={enableFrontendAceess === enableBackendAccess}
+								disabled={enableFrontendAccess === enableBackendAccess}
 								type="primary"
 								onClick={() => toggleAccessMode()}
 							>

@@ -81,8 +81,8 @@ interface TabsAction {
 	resetTabs: () => void
 	changeTabOrder: (from: number, to: number) => void
 	toggleMaximize: (state: boolean) => void
-	setTableTitle: (routePath: string, title: string) => void
-	resetTableTitle: (routePath: string) => void
+	setTabTitle: (routePath: string, title: string) => void
+	resetTabTitle: (routePath: string) => void
 };
 
 /**
@@ -327,7 +327,7 @@ export const useTabsStore = create<TabsState & TabsAction>()(
 			 * @zh 设置标签页标题
 			 * @en Set the tab title
 			 */
-			setTableTitle: (routePath: string, title: React.ReactNode) => {
+			setTabTitle: (routePath: string, title: React.ReactNode) => {
 				set((state) => {
 					const newTabs = new Map(state.openTabs);
 					const targetTab = newTabs.get(routePath);
@@ -344,7 +344,7 @@ export const useTabsStore = create<TabsState & TabsAction>()(
 			 * @zh 重置标签页标题（删除自定义的标题）
 			 * @en Reset the tab title (delete custom titles)
 			 */
-			resetTableTitle: (routePath: string) => {
+			resetTabTitle: (routePath: string) => {
 				set((state) => {
 					const newTabs = new Map(state.openTabs);
 					const targetTab = newTabs.get(routePath);

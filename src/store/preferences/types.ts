@@ -111,7 +111,7 @@ export interface GeneralState {
 	 * @en Enable frontend route permissions
 	 * @default false
 	 */
-	enableFrontendAceess: boolean
+	enableFrontendAccess: boolean
 	/**
 	 * @zh 开启后端路由权限
 	 * @en Enable backend route permissions

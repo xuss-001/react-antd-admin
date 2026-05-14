@@ -17,7 +17,7 @@ export const DEFAULT_PREFERENCES = {
 	enableBackTopButton: true,
 	pageLayout: "layout-right",
 	enableBackendAccess: true,
-	enableFrontendAceess: false,
+	enableFrontendAccess: false,
 	language: "zh-CN",
 	enableDynamicTitle: true,
 	enableCheckUpdates: true,
@@ -140,6 +140,19 @@ export const usePreferencesStore = create<
 				});
 			},
 		}),
-		{ name: getAppNamespace("preferences") },
+		{
+			name: getAppNamespace("preferences"),
+			version: 1,
+			migrate: (persistedState: any, version) => {
+				if (version === 0 && persistedState && "enableFrontendAceess" in persistedState) {
+					const { enableFrontendAceess, ...rest } = persistedState;
+					return {
+						...rest,
+						enableFrontendAccess: enableFrontendAceess,
+					};
+				}
+				return persistedState as Partial<PreferencesState>;
+			},
+		},
 	),
 );
